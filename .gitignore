@@ -27,3 +27,6 @@ dist-ssr
 *.json.bak
 hidrats-backup*.json
 *backup*.json
+
+# OCR engine and language files are copied from node_modules at build time
+public/tesseract/

@@ -3,9 +3,11 @@ import { parseCarbsPer100, parseKcalPer100 } from '../core/parse'
 import { deleteProduct, saveProduct } from '../db/db'
 import type { FoodState, Product, Unit } from '../db/models'
 import { fieldError, formatNumber, lv } from '../i18n/lv'
+import type { LabelReading } from '../ocr/readLabel'
 import type { OffProduct } from '../services/openFoodFacts'
 import { Note, Segmented, Switch, TextRow } from '../ui/Controls'
 import { ConfirmDialog, Sheet } from '../ui/Sheet'
+import { LabelPhoto } from './LabelPhoto'
 
 const text = (value: number | null) => (value === null ? '' : formatNumber(value, 3))
 
@@ -40,6 +42,10 @@ export function ProductForm({
   const [attempted, setAttempted] = useState(false)
   const [askDelete, setAskDelete] = useState(false)
   const [imageBroken, setImageBroken] = useState(false)
+  const [photoOpen, setPhotoOpen] = useState(false)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [choices, setChoices] = useState<number[] | null>(null)
+  const [photoNote, setPhotoNote] = useState('')
 
   const isExisting = product !== null && !isDraft
   const carbs = carbsText.trim() === '' ? null : parseCarbsPer100(carbsText)
@@ -57,6 +63,22 @@ export function ProductForm({
   const changeUnit = (value: Unit) => {
     setUnit(value)
     setConfirmed(false)
+  }
+
+  // The photo only pre-fills. Nothing is confirmed, and the picture itself is never stored.
+  const applyReading = (reading: LabelReading, picture: string) => {
+    setPhotoOpen(false)
+    setPreview(picture)
+    setConfirmed(false)
+    if (reading.unit) setUnit(reading.unit)
+    if (reading.carbsPer100 !== null) setCarbsText(formatNumber(reading.carbsPer100, 3))
+    if (reading.kcalPer100 !== null) setKcalText(formatNumber(reading.kcalPer100, 3))
+    setChoices(reading.carbsChoices)
+    const notes: string[] = []
+    if (reading.problem) notes.push(lv.label.problems[reading.problem])
+    else if (reading.unit === null) notes.push(lv.label.unitUnknown)
+    else if (!reading.carbsChoices) notes.push(lv.label.filled)
+    setPhotoNote(notes.join(' '))
   }
 
   const save = async () => {
@@ -78,7 +100,7 @@ export function ProductForm({
       atHome,
       barcode: product?.barcode ?? null,
       imageUrl: product?.imageUrl ?? null,
-      source: product?.source ?? 'manual',
+      source: preview && (product?.source ?? 'manual') === 'manual' ? 'label-photo' : (product?.source ?? 'manual'),
       createdAt: product?.createdAt ?? now,
       updatedAt: now,
     }
@@ -149,6 +171,18 @@ export function ProductForm({
           />
         </div>
 
+        {preview ? (
+          <>
+            <img className="label-preview" src={preview} alt={lv.label.photoCaption} />
+            <p className="secondary small center">{lv.label.photoCaption}</p>
+          </>
+        ) : null}
+        <div className="group">
+          <button type="button" className="row-button" onClick={() => setPhotoOpen(true)}>
+            {lv.label.button}
+          </button>
+        </div>
+
         <div className="group">
           <TextRow
             label={lv.productForm.carbs}
@@ -166,6 +200,25 @@ export function ProductForm({
             inputMode="decimal"
           />
         </div>
+        {choices ? (
+          <div className="group pad">
+            <p className="secondary">{lv.label.chooseCarbs}</p>
+            <div className="chips-row">
+              {choices.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="chip"
+                  aria-pressed={carbsValue === value}
+                  onClick={() => changeCarbs(formatNumber(value, 3))}
+                >
+                  {lv.label.choiceLabel(formatNumber(value, 3))}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {photoNote ? <Note>{photoNote}</Note> : null}
         <Note>{carbsError ?? kcalError ?? lv.productForm.carbsHint}</Note>
 
         <div className="group">
@@ -193,6 +246,8 @@ export function ProductForm({
 
         {product?.source === 'openfoodfacts' ? <Note>{lv.credits.short}</Note> : null}
       </Sheet>
+
+      {photoOpen ? <LabelPhoto onResult={applyReading} onClose={() => setPhotoOpen(false)} /> : null}
 
       {askDelete && product ? (
         <ConfirmDialog

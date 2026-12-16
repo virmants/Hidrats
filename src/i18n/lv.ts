@@ -187,6 +187,34 @@ export const lv = {
     removeBody: (meal: string) => `${meal}: mērķis tiks noņemts.`,
   },
 
+  label: {
+    title: 'Tabula no fotoattēla',
+    intro:
+      'Nofotografējiet uzturvērtības tabulu. Fotoattēls tiek apstrādāts tikai šajā tālrunī, netiek nekur sūtīts un netiek saglabāts. Lietotne tikai iepriekš aizpilda laukus, bet pieaugušā pārbaude ir obligāta.',
+    takePhoto: 'Uzņemt fotoattēlu',
+    choosePhoto: 'Izvēlēties no galerijas',
+    cropHint: 'Pavelciet rāmi, lai tas aptver tikai uzturvērtības tabulu.',
+    rotateLeft: 'Pagriezt pa kreisi',
+    rotateRight: 'Pagriezt pa labi',
+    read: 'Nolasīt',
+    reading: 'Lasām tabulu…',
+    readingHint: 'Pirmajā reizē tas var aizņemt dažas sekundes.',
+    loadError: 'Fotoattēlu neizdevās atvērt. Mēģiniet citu.',
+    engineError: 'Nolasīšana neizdevās. Ievadiet vērtības pats.',
+    button: 'Nolasīt no fotoattēla',
+    photoCaption: 'Tabula no fotoattēla. Salīdziniet ar lauku vērtībām.',
+    chooseCarbs: 'Komatu nevarējām droši noteikt. Izvēlieties pareizo vērtību pēc fotoattēla:',
+    choiceLabel: (value: string) => `${value} g`,
+    unitUnknown: 'Mērvienību nevarējām nolasīt. Pārbaudiet to.',
+    problems: {
+      'no-carb-row': 'Ogļhidrātu rindu neatradām. Ievadiet vērtību pats vai mēģiniet vēlreiz ar skaidrāku attēlu.',
+      'no-100-column': 'Kolonnu „uz 100 g” neatradām. Ievadiet vērtību pats vai mēģiniet vēlreiz.',
+      'carbs-unclear': 'Skaitli nevarējām droši nolasīt. Ievadiet to pats.',
+      'carbs-inconsistent': 'Nolasītās vērtības nesakrita, tāpēc tās neizmantojām. Ievadiet vērtību pats.',
+    } as Record<string, string>,
+    filled: 'Lauki aizpildīti pēc fotoattēla. Pārbaudiet tos pret iepakojumu.',
+  },
+
   scan: {
     intro: 'Uzskenējiet svītrkodu. Ja produkts jau ir pieliekamajā, tas atvērsies uzreiz. Ja nē, meklēsim to Open Food Facts datubāzē.',
     start: 'Skenēt svītrkodu',
