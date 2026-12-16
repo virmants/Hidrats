@@ -163,6 +163,7 @@ export const lv = {
       scan: 'Skenēt svītrkodu',
       needsCheckSection: 'Jāpārbauda pirms lietošanas',
       alreadyAdded: 'Jau pievienots',
+      noneAtHome: 'Nav neviena produkta, kas atzīmēts kā „mājās”. To var izdarīt pieliekamajā ar mājas ikonu.',
       noneUsable: 'Nav neviena apstiprināta produkta. Pievienojiet tos pieliekamajā.',
     },
   },

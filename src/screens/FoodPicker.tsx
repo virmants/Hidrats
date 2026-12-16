@@ -3,6 +3,7 @@ import { isUsable } from '../core/calc'
 import type { Product } from '../db/models'
 import { fold } from '../db/hooks'
 import { formatNumber, lv } from '../i18n/lv'
+import { Segmented } from '../ui/Controls'
 import { Sheet } from '../ui/Sheet'
 import { ScanFlow } from './ScanFlow'
 
@@ -20,8 +21,13 @@ export function FoodPicker({
 }) {
   const [query, setQuery] = useState('')
   const [scanning, setScanning] = useState(false)
+  const [filter, setFilter] = useState<'all' | 'home' | 'favourites'>('all')
   const q = fold(query.trim())
-  const matches = products.filter((p) => q === '' || fold(p.name).includes(q))
+  const matches = products.filter(
+    (p) =>
+      (q === '' || fold(p.name).includes(q)) &&
+      (filter === 'all' || (filter === 'home' ? p.atHome : p.favourite)),
+  )
 
   // Foods that are at home first, then favourites, then A–Z (the list arrives sorted A–Z).
   const rank = (p: Product) => (p.atHome ? 0 : 2) + (p.favourite ? 0 : 1)
@@ -43,9 +49,24 @@ export function FoodPicker({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
+      <Segmented
+        label={lv.pantry.filterLabel}
+        value={filter}
+        onChange={setFilter}
+        options={[
+          { value: 'all', label: lv.pantry.filterAll },
+          { value: 'home', label: lv.pantry.filterAtHome },
+          { value: 'favourites', label: lv.pantry.filterFavourites },
+        ]}
+      />
+      <div className="spacer" />
 
       {products.every((p) => !isUsable(p)) ? (
         <p className="secondary center">{lv.meal.picker.noneUsable}</p>
+      ) : matches.length === 0 ? (
+        <p className="secondary center">
+          {filter === 'home' ? lv.meal.picker.noneAtHome : lv.pantry.noResults}
+        </p>
       ) : null}
 
       {usable.length > 0 ? (
@@ -64,6 +85,7 @@ export function FoodPicker({
                     <span className="product-name">{p.name}</span>
                     <span className="secondary product-sub">{detail(p)}</span>
                   </span>
+                  {p.atHome && !added ? <span className="badge">{lv.pantry.filterAtHome}</span> : null}
                   {added ? <span className="secondary">{lv.meal.picker.alreadyAdded}</span> : null}
                 </button>
               </li>
