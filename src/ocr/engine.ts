@@ -55,6 +55,7 @@ export async function createEngine(options: EngineOptions): Promise<OcrEngine> {
         tessedit_pageseg_mode: '11' as never, // sparse text: find words wherever they are
         tessedit_char_whitelist: '',
         preserve_interword_spaces: '1',
+        user_defined_dpi: '300', // canvases carry no resolution; without this the engine guesses (wrongly)
       })
       const { data } = await worker.recognize(await options.encode(image), {}, { blocks: true })
       const found: OcrWord[] = []
@@ -72,6 +73,7 @@ export async function createEngine(options: EngineOptions): Promise<OcrEngine> {
         tessedit_pageseg_mode: (cellOptions.psm ?? '7') as never, // 7 = one line of text
         tessedit_char_whitelist: cellOptions.chars ?? '',
         preserve_interword_spaces: '1',
+        user_defined_dpi: '300', // canvases carry no resolution; without this the engine guesses (wrongly)
       })
       const { data } = await worker.recognize(await options.encode(cropForReading(image, box)))
       return data.text

@@ -7,5 +7,5 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   server: { host: true }, // lets a phone on the same Wi-Fi open the dev server
-  test: { include: ['src/**/*.test.{ts,tsx}'] },
+  test: { include: ['src/**/*.test.{ts,tsx}'], testTimeout: 20000 },
 })

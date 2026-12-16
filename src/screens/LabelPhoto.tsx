@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { lv } from '../i18n/lv'
 import { readLabelFromCanvas } from '../ocr/browser'
 import type { LabelReading } from '../ocr/readLabel'
+import { CameraIcon } from '../ui/Controls'
 import { Sheet } from '../ui/Sheet'
 
 interface Rect {
@@ -161,7 +162,7 @@ export function LabelPhoto({
             <p className="secondary">{lv.label.intro}</p>
           </div>
           <label className="button">
-            {lv.label.takePhoto}
+            <CameraIcon /> {lv.label.takePhoto}
             <input
               type="file"
               accept="image/*"
@@ -172,7 +173,7 @@ export function LabelPhoto({
           </label>
           <div className="spacer" />
           <label className="button secondary-button">
-            {lv.label.choosePhoto}
+            <span aria-hidden="true">🖼️</span> {lv.label.choosePhoto}
             <input type="file" accept="image/*" hidden onChange={(e) => choose(e.target.files?.[0])} />
           </label>
           {error ? <p className="secondary center">{error}</p> : null}

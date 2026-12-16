@@ -203,7 +203,7 @@ export const lv = {
     engineError: 'Nolasīšana neizdevās. Ievadiet vērtības pats.',
     button: 'Nolasīt no fotoattēla',
     photoCaption: 'Tabula no fotoattēla. Salīdziniet ar lauku vērtībām.',
-    chooseCarbs: 'Komatu nevarējām droši noteikt. Izvēlieties pareizo vērtību pēc fotoattēla:',
+    chooseCarbs: 'Skaitli nevarējām nolasīt droši. Pārbaudiet pēc fotoattēla un izvēlieties pareizo vērtību:',
     choiceLabel: (value: string) => `${value} g`,
     unitUnknown: 'Mērvienību nevarējām nolasīt. Pārbaudiet to.',
     problems: {

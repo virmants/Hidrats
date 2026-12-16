@@ -5,7 +5,7 @@ import type { FoodState, Product, Unit } from '../db/models'
 import { fieldError, formatNumber, lv } from '../i18n/lv'
 import type { LabelReading } from '../ocr/readLabel'
 import type { OffProduct } from '../services/openFoodFacts'
-import { Note, Segmented, Switch, TextRow } from '../ui/Controls'
+import { CameraIcon, Note, Segmented, Switch, TextRow } from '../ui/Controls'
 import { ConfirmDialog, Sheet } from '../ui/Sheet'
 import { LabelPhoto } from './LabelPhoto'
 
@@ -178,8 +178,8 @@ export function ProductForm({
           </>
         ) : null}
         <div className="group">
-          <button type="button" className="row-button" onClick={() => setPhotoOpen(true)}>
-            {lv.label.button}
+          <button type="button" className="row-button row-button-full" onClick={() => setPhotoOpen(true)}>
+            <CameraIcon /> {lv.label.button}
           </button>
         </div>
 

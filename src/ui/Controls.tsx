@@ -98,3 +98,15 @@ export function Segmented<T extends string>({
 export function Note({ children }: { children: ReactNode }) {
   return <p className="group-footer">{children}</p>
 }
+
+/** A small coloured camera, drawn here so it looks the same on every phone. */
+export function CameraIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
+      <path d="M9 4h6l1.4 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.6z" fill="#e8a33d" />
+      <circle cx="12" cy="13" r="4.6" fill="#fff" />
+      <circle cx="12" cy="13" r="3" fill="#2f7fd1" />
+      <circle cx="18.2" cy="9" r="1" fill="#fff" />
+    </svg>
+  )
+}

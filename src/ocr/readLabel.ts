@@ -42,6 +42,18 @@ interface Read {
   value: number
   /** True if a decimal comma or point was seen in the text. */
   separator: boolean
+  /** True if the value was only recovered by dropping a last digit that was probably the unit "g". */
+  salvaged?: boolean
+}
+
+/**
+ * "11,09" is read for "11,0 g": the letter g became a 9. Two decimals never occur, so the last
+ * digit is dropped, but the result is only ever offered as a choice, never filled in silently.
+ */
+function salvageUnitDigit(text: string, read: (text: string) => number | null): Read | null {
+  const match = /^\s*(\d{1,3}[.,]\d)\d\s*$/.exec(text)
+  const value = match ? read(match[1]) : null
+  return value === null ? null : { value, separator: true, salvaged: true }
 }
 
 async function readNumber(
@@ -57,7 +69,8 @@ async function readNumber(
   const [restricted, free] = values
   if (restricted !== null && free !== null) return restricted === free ? { value: restricted, separator } : null
   const only = restricted ?? free
-  return only === null ? null : { value: only, separator }
+  if (only === null) return salvageUnitDigit(texts[0], read)
+  return { value: only, separator }
 }
 
 /**
@@ -105,20 +118,25 @@ export async function readLabel(prepared: Prepared, engine: OcrEngine): Promise<
   const carbsRead = await readCell(carbsCluster)
   if (carbsRead === null) return unclear
   const carbs = carbsRead.value
+  const salvaged = carbsRead.salvaged === true
 
-  // Cross-check: "of which sugars" can never be more than total carbohydrate.
+  // Cross-check: "of which sugars" can never be more than total carbohydrate. If it is, one of the
+  // two was misread, so the number is not filled in. It is only offered, for the adult to check.
+  let inconsistent = false
   const sugarsCluster = plan.sugars ? topmost(plan.sugars) : undefined
   if (sugarsCluster) {
     const sugars = (await readCell(sugarsCluster))?.value ?? null
-    if (sugars !== null && sugars > carbs + 0.05) {
-      return { ...EMPTY, unit: plan.unit, kcalPer100, problem: 'carbs-inconsistent' }
-    }
+    inconsistent = sugars !== null && sugars > carbs + 0.05
   }
 
   // A whole number of 10 or more, read without a visible comma, may have lost its comma
   // ("82" for "8,2"). Do not guess: offer both and let the adult choose.
-  if (!carbsRead.separator && Number.isInteger(carbs) && carbs >= 10 && carbs < 100) {
+  const maybeLostComma = !carbsRead.separator && Number.isInteger(carbs) && carbs >= 10 && carbs < 100
+  if (maybeLostComma) {
     return { ...EMPTY, unit: plan.unit, carbsChoices: [carbs, carbs / 10], kcalPer100, problem: null }
+  }
+  if (salvaged || inconsistent) {
+    return { ...EMPTY, unit: plan.unit, carbsChoices: [carbs], kcalPer100, problem: null }
   }
 
   return { ...EMPTY, unit: plan.unit, carbsPer100: carbs, kcalPer100 }

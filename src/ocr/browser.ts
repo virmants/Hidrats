@@ -41,8 +41,53 @@ function getEngine(): Promise<OcrEngine> {
   return engine
 }
 
+/**
+ * Reading is sensitive to the exact size of the picture: the same table can be unreadable at one
+ * size and read slightly wrong at another. So the picture is read at different sizes, and a
+ * number is only offered when two sizes agree on it. One lone reading is not trusted.
+ */
+const SIZES = [1600, 1200, 2000]
+const TIME_BUDGET_MS = 25_000
+
+const valuesOf = (r: LabelReading): number[] => (r.carbsPer100 !== null ? [r.carbsPer100] : (r.carbsChoices ?? []))
+
+/** Combine two readings of the same table, or null when they do not agree on a carbohydrate value. */
+function agree(a: LabelReading, b: LabelReading): LabelReading | null {
+  const bValues = valuesOf(b)
+  const shared = valuesOf(a).filter((v) => bValues.includes(v))
+  if (shared.length === 0) return null
+  const definite = a.carbsPer100 !== null || b.carbsPer100 !== null
+  const units = [a.unit, b.unit].filter((u) => u !== null)
+  return {
+    unit: units.length > 0 && units.every((u) => u === units[0]) ? units[0] : null,
+    carbsPer100: definite && shared.length === 1 ? shared[0] : null,
+    carbsChoices: definite && shared.length === 1 ? null : shared,
+    kcalPer100: a.kcalPer100 ?? b.kcalPer100,
+    problem: null,
+  }
+}
+
 export async function readLabelFromCanvas(canvas: HTMLCanvasElement): Promise<LabelReading> {
   const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
-  const prepared = prepareForOcr(pixels.data, canvas.width, canvas.height)
-  return readLabel(prepared, await getEngine())
+  const engine = await getEngine()
+  const readings: LabelReading[] = []
+  const started = Date.now()
+  for (const size of SIZES) {
+    if (readings.length > 0 && Date.now() - started > TIME_BUDGET_MS) break // do not keep a slow phone busy for minutes
+    readings.push(await readLabel(prepareForOcr(pixels.data, canvas.width, canvas.height, size), engine))
+    const found = readings.filter((r) => valuesOf(r).length > 0)
+    for (let x = 0; x < found.length; x++) {
+      for (let y = x + 1; y < found.length; y++) {
+        const agreed = agree(found[x], found[y])
+        if (agreed) return agreed
+      }
+    }
+  }
+  // No two sizes agreed. Leave the fields empty and say what went wrong, most useful problem first.
+  const problem =
+    readings.find((r) => r.problem === 'carbs-unclear')?.problem ??
+    readings.find((r) => r.problem)?.problem ??
+    'carbs-unclear'
+  const unit = readings.find((r) => r.unit)?.unit ?? null
+  return { unit, carbsPer100: null, carbsChoices: null, kcalPer100: readings.find((r) => r.kcalPer100 !== null)?.kcalPer100 ?? null, problem }
 }
