@@ -118,6 +118,16 @@ export function Settings() {
       </ul>
       <Note>{lv.settings.targetsFooter}</Note>
 
+      <h2 className="group-header">{lv.credits.title}</h2>
+      <div className="group pad">
+        <p className="secondary small">{lv.credits.body}</p>
+        <p className="small">
+          <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">
+            {lv.credits.link}
+          </a>
+        </p>
+      </div>
+
       {editing ? (
         <TargetSheet
           key={editing}

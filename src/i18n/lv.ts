@@ -122,6 +122,12 @@ export const lv = {
     delete: 'Dzēst produktu',
     deleteTitle: 'Dzēst produktu?',
     deleteBody: (name: string) => `„${name}” tiks izdzēsts no pieliekamā.`,
+    checkTitle: 'Produkta pārbaude',
+    offValue: (n: string, unit: 'g' | 'ml') => `Open Food Facts: ${n} g ogļhidrātu uz 100 ${unit}`,
+    offNoCarbs: 'Open Food Facts šim produktam nav ogļhidrātu vērtības. Ievadiet to no iepakojuma.',
+    labelCheck:
+      'Šis produkts var būt ar ārpus ES marķējumu. Tur ogļhidrāti var ietvert arī šķiedrvielas, bet ES tās nav iekļautas. Salīdziniet ar iepakojumu.',
+    offUnitHint: 'Pārbaudiet arī mērvienību (g vai ml) un to, vai vērtība ir uz 100 g vai 100 ml, nevis uz porciju.',
     nameRequired: 'Ievadiet nosaukumu.',
     kcalInvalid: 'Ievadiet skaitli no 0 līdz 900 vai atstājiet tukšu.',
   },
@@ -154,6 +160,7 @@ export const lv = {
     clear: 'Sākt no jauna',
     picker: {
       title: 'Izvēlēties produktu',
+      scan: 'Skenēt svītrkodu',
       needsCheckSection: 'Jāpārbauda pirms lietošanas',
       alreadyAdded: 'Jau pievienots',
       noneUsable: 'Nav neviena apstiprināta produkta. Pievienojiet tos pieliekamajā.',
@@ -177,6 +184,53 @@ export const lv = {
     remove: 'Noņemt mērķi',
     removeTitle: 'Noņemt mērķi?',
     removeBody: (meal: string) => `${meal}: mērķis tiks noņemts.`,
+  },
+
+  scan: {
+    intro: 'Uzskenējiet svītrkodu. Ja produkts jau ir pieliekamajā, tas atvērsies uzreiz. Ja nē, meklēsim to Open Food Facts datubāzē.',
+    start: 'Skenēt svītrkodu',
+    sheetTitle: 'Skenēt svītrkodu',
+    startingCamera: 'Ieslēdz kameru…',
+    cameraHint: 'Turiet svītrkodu rāmī.',
+    orType: 'Vai ievadiet numuru',
+    numberLabel: 'Svītrkods',
+    numberPlaceholder: 'piemēram, 4750123456789',
+    search: 'Meklēt',
+    lookingUp: 'Meklē produktu…',
+    errors: {
+      empty: 'Ievadiet svītrkoda numuru.',
+      invalid: 'Svītrkodam jābūt 8, 12 vai 13 cipariem.',
+      badCheck: 'Šis svītrkods nav derīgs. Pārbaudiet ciparus.',
+    },
+    camera: {
+      denied: 'Kamera nav atļauta. Atļaujiet to pārlūka iestatījumos vai ievadiet numuru ar roku.',
+      none: 'Kamera nav pieejama. Ievadiet numuru ar roku.',
+      failed: 'Kameru neizdevās ieslēgt. Ievadiet numuru ar roku.',
+    },
+    notFound: {
+      title: 'Produkts netika atrasts',
+      body: 'Šī svītrkoda nav Open Food Facts datubāzē. Varat ievadīt datus pats.',
+    },
+    lookupError: {
+      title: 'Neizdevās atrast produktu',
+      body: 'Nav savienojuma ar Open Food Facts. Pārbaudiet internetu vai ievadiet datus pats.',
+    },
+    busy: {
+      title: 'Pārāk daudz pieprasījumu',
+      body: 'Pagaidiet minūti un mēģiniet vēlreiz vai ievadiet datus pats.',
+    },
+    enterManually: 'Ievadīt pats',
+    scanAgain: 'Skenēt vēlreiz',
+    resultTitle: 'Produkts gatavs lietošanai',
+    addToMeal: 'Pievienot maltītei',
+    scanNext: 'Skenēt citu',
+  },
+
+  credits: {
+    short: 'Produkta dati: Open Food Facts (ODbL licence). Attēli: CC BY-SA.',
+    title: 'Avoti',
+    body: 'Produktu dati nāk no Open Food Facts, ko veido brīvprātīgie. Dati ir pieejami ar ODbL licenci, attēli ar CC BY-SA licenci. Tie vienmēr jāsalīdzina ar iepakojumu.',
+    link: 'openfoodfacts.org',
   },
 
   /** Messages next to an input field. Neutral wording, no alarm colours. */

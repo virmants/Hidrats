@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { lv } from './i18n/lv'
+import { newId } from './db/db'
+import type { Product } from './db/models'
 import { MealBuilder } from './screens/MealBuilder'
 import { initialMealState, type MealState } from './screens/mealState'
 import { Pantry } from './screens/Pantry'
+import { Scan } from './screens/Scan'
 import { Settings } from './screens/Settings'
 import { TabBar, type TabId } from './ui/TabBar'
 
@@ -24,6 +27,22 @@ export default function App() {
   // Kept here so the meal being built is still there after a visit to another tab.
   const [meal, setMeal] = useState<MealState>(() => initialMealState())
 
+  // From the Scan tab: put the food into the meal (unless it is there already) and open Maltīte.
+  const addToMeal = (product: Product) => {
+    setMeal((m) =>
+      m.draft.items.some((i) => i.productId === product.id)
+        ? m
+        : {
+            ...m,
+            draft: {
+              ...m.draft,
+              items: [...m.draft.items, { key: newId(), productId: product.id, amountText: '' }],
+            },
+          },
+    )
+    setTab('meal')
+  }
+
   return (
     <div className="app">
       {/* key= re-mounts the screen so it fades in when the tab changes */}
@@ -31,6 +50,8 @@ export default function App() {
         <Pantry key={tab} />
       ) : tab === 'meal' ? (
         <MealBuilder key={tab} state={meal} onChange={setMeal} onOpenSettings={() => setTab('settings')} />
+      ) : tab === 'scan' ? (
+        <Scan key={tab} onAddToMeal={addToMeal} />
       ) : tab === 'settings' ? (
         <Settings key={tab} />
       ) : (

@@ -22,6 +22,8 @@ export function MealBuilder({
   const products = useProducts()
   const targets = useTargets()
   const [picking, setPicking] = useState(false)
+  // The food just added gets its amount field focused, because an amount is what comes next.
+  const [focusKey, setFocusKey] = useState<string | null>(null)
 
   const byId = useMemo(() => new Map((products ?? []).map((p) => [p.id, p])), [products])
   const foods = useMemo(() => {
@@ -36,7 +38,9 @@ export function MealBuilder({
   const setDraft = (next: MealDraft) => onChange({ mealType, draft: next })
 
   const addFood = (product: Product) => {
-    setDraft({ ...draft, items: [...draft.items, { key: newId(), productId: product.id, amountText: '' }] })
+    const key = newId()
+    setFocusKey(key)
+    setDraft({ ...draft, items: [...draft.items, { key, productId: product.id, amountText: '' }] })
     setPicking(false)
   }
   const removeItem = (key: string) =>
@@ -122,6 +126,7 @@ export function MealBuilder({
                         onChange={(v) => setAmount(item.key, v)}
                         suffix={unit}
                         inputMode="decimal"
+                        autoFocus={item.key === focusKey}
                       />
                     )}
                     {amountError ? <p className="item-note secondary">{amountError}</p> : null}

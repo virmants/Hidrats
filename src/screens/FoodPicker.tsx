@@ -4,6 +4,7 @@ import type { Product } from '../db/models'
 import { fold } from '../db/hooks'
 import { formatNumber, lv } from '../i18n/lv'
 import { Sheet } from '../ui/Sheet'
+import { ScanFlow } from './ScanFlow'
 
 /** Pick a food for the meal. Only foods with a confirmed carb value can be chosen. */
 export function FoodPicker({
@@ -18,6 +19,7 @@ export function FoodPicker({
   onClose: () => void
 }) {
   const [query, setQuery] = useState('')
+  const [scanning, setScanning] = useState(false)
   const q = fold(query.trim())
   const matches = products.filter((p) => q === '' || fold(p.name).includes(q))
 
@@ -31,6 +33,9 @@ export function FoodPicker({
 
   return (
     <Sheet title={lv.meal.picker.title} onClose={onClose}>
+      <button type="button" className="button scan-button" onClick={() => setScanning(true)}>
+        {lv.meal.picker.scan}
+      </button>
       <input
         type="search"
         className="search"
@@ -81,6 +86,13 @@ export function FoodPicker({
             ))}
           </ul>
         </>
+      ) : null}
+      {scanning ? (
+        <ScanFlow
+          // A checked product goes straight into the meal. If it is already in the meal, just close.
+          onResult={(product) => (alreadyAdded.has(product.id) ? onClose() : onPick(product))}
+          onClose={() => setScanning(false)}
+        />
       ) : null}
     </Sheet>
   )

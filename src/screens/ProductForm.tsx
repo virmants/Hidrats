@@ -1,15 +1,34 @@
 import { useState } from 'react'
 import { parseCarbsPer100, parseKcalPer100 } from '../core/parse'
-import { deleteProduct, newId, saveProduct } from '../db/db'
+import { deleteProduct, saveProduct } from '../db/db'
 import type { FoodState, Product, Unit } from '../db/models'
 import { fieldError, formatNumber, lv } from '../i18n/lv'
+import type { OffProduct } from '../services/openFoodFacts'
 import { Note, Segmented, Switch, TextRow } from '../ui/Controls'
 import { ConfirmDialog, Sheet } from '../ui/Sheet'
 
 const text = (value: number | null) => (value === null ? '' : formatNumber(value, 3))
 
-/** Add or edit a product by hand. `product === null` means a new one. */
-export function ProductForm({ product, onClose }: { product: Product | null; onClose: () => void }) {
+/**
+ * Add, edit or check a product.
+ * - `product === null`: a new product typed in by hand.
+ * - `isDraft`: a product that is not saved yet (scanned or typed after a scan). It is shown
+ *   as a "check" screen, with the Open Food Facts value (`off`) beside the editable fields.
+ * `onSaved` receives the product that was written to the pantry.
+ */
+export function ProductForm({
+  product,
+  onClose,
+  onSaved,
+  isDraft = false,
+  off = null,
+}: {
+  product: Product | null
+  onClose: () => void
+  onSaved?: (product: Product) => void
+  isDraft?: boolean
+  off?: OffProduct | null
+}) {
   const [name, setName] = useState(product?.name ?? '')
   const [unit, setUnit] = useState<Unit>(product?.unit ?? 'g')
   const [state, setState] = useState<FoodState>(product?.state ?? 'as-sold')
@@ -20,7 +39,9 @@ export function ProductForm({ product, onClose }: { product: Product | null; onC
   const [atHome, setAtHome] = useState(product?.atHome ?? false)
   const [attempted, setAttempted] = useState(false)
   const [askDelete, setAskDelete] = useState(false)
+  const [imageBroken, setImageBroken] = useState(false)
 
+  const isExisting = product !== null && !isDraft
   const carbs = carbsText.trim() === '' ? null : parseCarbsPer100(carbsText)
   const kcal = kcalText.trim() === '' ? null : parseKcalPer100(kcalText)
   const carbsValue = carbs && carbs.ok ? carbs.value : null
@@ -44,15 +65,15 @@ export function ProductForm({ product, onClose }: { product: Product | null; onC
 
     const now = Date.now()
     const isConfirmed = confirmed && carbsValue !== null
-    await saveProduct({
-      id: product?.id ?? newId(),
+    const saved: Product = {
+      id: product?.id ?? crypto.randomUUID(),
       name: name.trim(),
       unit,
       state,
       carbsPer100: carbsValue,
       kcalPer100: kcal && kcal.ok ? kcal.value : null,
       confirmed: isConfirmed,
-      confirmedAt: isConfirmed ? (product?.confirmed ? product.confirmedAt : now) : null,
+      confirmedAt: isConfirmed ? (isExisting && product?.confirmed ? product.confirmedAt : now) : null,
       favourite,
       atHome,
       barcode: product?.barcode ?? null,
@@ -60,17 +81,41 @@ export function ProductForm({ product, onClose }: { product: Product | null; onC
       source: product?.source ?? 'manual',
       createdAt: product?.createdAt ?? now,
       updatedAt: now,
-    })
+    }
+    await saveProduct(saved)
+    onSaved?.(saved)
     onClose()
   }
 
+  const title = isDraft ? lv.productForm.checkTitle : product ? lv.productForm.editTitle : lv.productForm.newTitle
+
   return (
     <>
-      <Sheet
-        title={product ? lv.productForm.editTitle : lv.productForm.newTitle}
-        onClose={onClose}
-        action={{ label: lv.common.save, onClick: save }}
-      >
+      <Sheet title={title} onClose={onClose} action={{ label: lv.common.save, onClick: save }}>
+        {product?.imageUrl && !imageBroken ? (
+          <img
+            className="product-photo"
+            src={product.imageUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setImageBroken(true)}
+          />
+        ) : null}
+
+        {isDraft && off ? (
+          <>
+            <div className="group pad source-box">
+              <p className="strong">
+                {off.carbsPer100 === null
+                  ? lv.productForm.offNoCarbs
+                  : lv.productForm.offValue(formatNumber(off.carbsPer100, 2), off.unit)}
+              </p>
+              {off.needsLabelCheck ? <p className="secondary">{lv.productForm.labelCheck}</p> : null}
+              <p className="secondary small">{lv.productForm.offUnitHint}</p>
+            </div>
+          </>
+        ) : null}
+
         <div className="group">
           <TextRow
             label={lv.productForm.name}
@@ -138,13 +183,15 @@ export function ProductForm({ product, onClose }: { product: Product | null; onC
           <Switch label={lv.productForm.atHome} checked={atHome} onChange={setAtHome} />
         </div>
 
-        {product ? (
+        {isExisting ? (
           <div className="group">
             <button type="button" className="row-button danger-text" onClick={() => setAskDelete(true)}>
               {lv.productForm.delete}
             </button>
           </div>
         ) : null}
+
+        {product?.source === 'openfoodfacts' ? <Note>{lv.credits.short}</Note> : null}
       </Sheet>
 
       {askDelete && product ? (
