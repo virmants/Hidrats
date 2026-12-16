@@ -64,6 +64,16 @@ export function parseAmount(raw: string): ParseResult {
   return parsed
 }
 
+/** Optional energy per 100 g / 100 ml in kcal. Display only, never used in calculations. */
+export const MAX_KCAL_PER_100 = 900
+
+export function parseKcalPer100(raw: string): ParseResult {
+  const parsed = parseDecimal(raw)
+  if (!parsed.ok) return parsed
+  if (parsed.value > MAX_KCAL_PER_100) return { ok: false, reason: 'above-max' }
+  return parsed
+}
+
 /** A meal target typed in by the family: above 0, up to MAX_TARGET. */
 export function parseTarget(raw: string): ParseResult {
   const parsed = parseDecimal(raw)

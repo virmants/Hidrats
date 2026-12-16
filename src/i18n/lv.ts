@@ -52,9 +52,131 @@ export const lv = {
   /** Shown on screens that are not built yet (development only). */
   comingSoon: 'Šī sadaļa vēl tiek gatavota.',
 
+  common: {
+    cancel: 'Atcelt',
+    save: 'Saglabāt',
+    done: 'Gatavs',
+    confirm: 'Apstiprināt',
+    delete: 'Dzēst',
+    close: 'Aizvērt',
+  },
+
   units: {
     gram: { zero: 'gramu', one: 'grams', other: 'grami' },
     millilitre: { zero: 'mililitru', one: 'mililitrs', other: 'mililitri' },
+    g: 'g',
+    ml: 'ml',
+  },
+
+  foodStates: {
+    'as-sold': 'Kā pārdod',
+    dry: 'Sauss',
+    cooked: 'Gatavots',
+  },
+
+  mealTypes: {
+    breakfast: 'Brokastis',
+    lunch: 'Pusdienas',
+    dinner: 'Vakariņas',
+    snack: 'Uzkoda',
+  },
+
+  pantry: {
+    searchPlaceholder: 'Meklēt',
+    filterLabel: 'Filtrs',
+    filterAll: 'Visi',
+    filterFavourites: 'Favorīti',
+    filterAtHome: 'Mājās',
+    empty: 'Pieliekamais ir tukšs.',
+    emptyHint: 'Pievienojiet pirmo produktu ar pogu +.',
+    noResults: 'Nekas netika atrasts.',
+    needsCheck: 'Jāpārbauda',
+    addProduct: 'Pievienot produktu',
+    markFavourite: 'Atzīmēt kā favorītu',
+    unmarkFavourite: 'Noņemt no favorītiem',
+    markAtHome: 'Atzīmēt, ka ir mājās',
+    unmarkAtHome: 'Atzīmēt, ka nav mājās',
+    carbsPer: (carbs: string, unit: 'g' | 'ml') => `${carbs} g ogļh. / 100 ${unit}`,
+    carbsMissing: 'Ogļhidrātu vērtība nav ievadīta',
+  },
+
+  productForm: {
+    newTitle: 'Jauns produkts',
+    editTitle: 'Produkts',
+    name: 'Nosaukums',
+    namePlaceholder: 'piemēram, kartupeļi',
+    unit: 'Mērvienība',
+    state: 'Stāvoklis',
+    carbs: 'Ogļhidrāti',
+    carbsUnitSuffix: (unit: 'g' | 'ml') => `g uz 100 ${unit}`,
+    carbsPlaceholder: 'piemēram, 12,5',
+    carbsHint:
+      'Ievadiet vērtību uz 100 g vai 100 ml no iepakojuma vai uzziņas avota. Vērtību uz porciju neizmantojiet.',
+    kcal: 'Enerģija (nav obligāta)',
+    kcalSuffix: (unit: 'g' | 'ml') => `kcal uz 100 ${unit}`,
+    confirm: 'Pieaugušais ir pārbaudījis šo vērtību',
+    confirmHint: 'Produktu var izmantot maltītē tikai pēc šīs pārbaudes.',
+    confirmNeedsCarbs: 'Lai apstiprinātu, vispirms ievadiet ogļhidrātu daudzumu.',
+    favourite: 'Favorīts',
+    atHome: 'Pašlaik ir mājās',
+    delete: 'Dzēst produktu',
+    deleteTitle: 'Dzēst produktu?',
+    deleteBody: (name: string) => `„${name}” tiks izdzēsts no pieliekamā.`,
+    nameRequired: 'Ievadiet nosaukumu.',
+    kcalInvalid: 'Ievadiet skaitli no 0 līdz 900 vai atstājiet tukšu.',
+  },
+
+  meal: {
+    target: 'Mērķis',
+    carbsUnit: 'g ogļhidrātu',
+    noTarget: 'Šai maltītei vēl nav mērķa.',
+    noTargetHint: 'Ievadiet to iestatījumos pēc diabēta komandas plāna.',
+    openSettings: 'Atvērt iestatījumus',
+    foods: 'Produkti',
+    addFood: 'Pievienot produktu',
+    amount: 'Daudzums',
+    fillRest: 'Aizpildīt atlikumu',
+    fillRestActive: 'Šis produkts aizpilda atlikušos ogļhidrātus.',
+    cannotFill: 'Nevar aizpildīt atlikumu: šajā produktā nav ogļhidrātu.',
+    remove: 'Noņemt',
+    empty: 'Pievienojiet produktus, lai aprēķinātu daudzumus.',
+    needAmounts: 'Ievadiet daudzumus, lai redzētu rezultātu.',
+    needsCheck: 'Šim produktam jāpārbauda ogļhidrātu vērtība pieliekamajā.',
+    weigh: 'Jāsver',
+    total: 'Kopā',
+    totalCarbs: (n: string) => `${n} g ogļhidrātu`,
+    carbsOfFood: (n: string) => `${n} g ogļh.`,
+    onTarget: 'Atbilst mērķim.',
+    above: (n: string) => `Par ${n} g virs mērķa.`,
+    below: (n: string) => `Līdz mērķim vēl ${n} g.`,
+    overTarget: (n: string) =>
+      `Izvēlētie produkti jau satur par ${n} g ogļhidrātu vairāk nekā mērķis. Samaziniet daudzumus vai noņemiet kādu produktu.`,
+    clear: 'Sākt no jauna',
+    picker: {
+      title: 'Izvēlēties produktu',
+      needsCheckSection: 'Jāpārbauda pirms lietošanas',
+      alreadyAdded: 'Jau pievienots',
+      noneUsable: 'Nav neviena apstiprināta produkta. Pievienojiet tos pieliekamajā.',
+    },
+  },
+
+  settings: {
+    targetsTitle: 'Ogļhidrātu mērķi',
+    targetsFooter:
+      'Mērķus ievada ģimene pēc diabēta komandas plāna. Lietotne tos nekad neierosina un nemaina.',
+    notSet: 'Nav iestatīts',
+    targetValue: (n: string) => `${n} g`,
+    editTargetTitle: (meal: string) => `${meal}: mērķis`,
+    targetField: 'Ogļhidrāti maltītē',
+    targetSuffix: 'g',
+    confirmTitle: 'Mainīt mērķi?',
+    confirmFirst: (meal: string, next: string) =>
+      `${meal}: mērķis būs ${next} g ogļhidrātu. Vai tas atbilst diabēta komandas plānam?`,
+    confirmChange: (meal: string, prev: string, next: string) =>
+      `${meal}: mērķis mainīsies no ${prev} g uz ${next} g ogļhidrātu. Vai tas atbilst diabēta komandas plānam?`,
+    remove: 'Noņemt mērķi',
+    removeTitle: 'Noņemt mērķi?',
+    removeBody: (meal: string) => `${meal}: mērķis tiks noņemts.`,
   },
 
   /** Messages next to an input field. Neutral wording, no alarm colours. */
