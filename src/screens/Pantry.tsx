@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { fold, useProducts } from '../db/hooks'
 import { toggleAtHome, toggleFavourite } from '../db/db'
-import type { Product } from '../db/models'
+import type { Product, SavedMeal } from '../db/models'
 import { formatNumber, lv } from '../i18n/lv'
 import { Segmented } from '../ui/Controls'
 import { DishForm } from './DishForm'
+import { SavedMealsList } from './SavedMeals'
 import { ProductForm } from './ProductForm'
 
 type Filter = 'all' | 'favourites' | 'home'
@@ -33,7 +34,14 @@ const house = (filled: boolean) => (
   </svg>
 )
 
-export function Pantry() {
+export function Pantry({
+  hasMealInProgress,
+  onOpenMeal,
+}: {
+  hasMealInProgress: boolean
+  onOpenMeal: (meal: SavedMeal) => void
+}) {
+  const [section, setSection] = useState<'products' | 'meals'>('products')
   const products = useProducts()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
@@ -52,6 +60,7 @@ export function Pantry() {
     <main className="screen">
       <div className="title-row">
         <h1 className="large-title">{lv.titles.pantry}</h1>
+        {section === 'products' ? (
         <button
           type="button"
           className="round-button"
@@ -60,7 +69,24 @@ export function Pantry() {
         >
           +
         </button>
+        ) : null}
       </div>
+
+      <Segmented
+        label={lv.titles.pantry}
+        value={section}
+        onChange={setSection}
+        options={[
+          { value: 'products', label: lv.pantry.sectionProducts },
+          { value: 'meals', label: lv.pantry.sectionMeals },
+        ]}
+      />
+      <div className="spacer" />
+
+      {section === 'meals' ? (
+        <SavedMealsList hasMealInProgress={hasMealInProgress} onOpen={onOpenMeal} />
+      ) : (
+        <>
 
       <input
         type="search"
@@ -129,6 +155,9 @@ export function Pantry() {
             </li>
           ))}
         </ul>
+      )}
+
+        </>
       )}
 
       {editing === 'new-dish' || (editing && editing !== 'new' && editing.recipe) ? (

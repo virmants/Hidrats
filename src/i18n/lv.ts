@@ -83,6 +83,8 @@ export const lv = {
 
   pantry: {
     searchPlaceholder: 'Meklēt',
+    sectionProducts: 'Produkti',
+    sectionMeals: 'Maltītes',
     filterLabel: 'Filtrs',
     filterAll: 'Visi',
     filterFavourites: 'Favorīti',

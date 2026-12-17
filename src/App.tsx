@@ -44,7 +44,7 @@ export default function App() {
     <div className="app">
       {/* key= re-mounts the screen so it fades in when the tab changes */}
       {tab === 'pantry' ? (
-        <Pantry key={tab} />
+        <Pantry key={tab} hasMealInProgress={meal.draft.items.length > 0} onOpenMeal={openSaved} />
       ) : tab === 'meal' ? (
         <MealBuilder key={tab} state={meal} onChange={setMeal} onOpenSettings={() => setTab('settings')} />
       ) : tab === 'scan' ? (

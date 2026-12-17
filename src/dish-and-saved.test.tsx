@@ -154,3 +154,27 @@ describe('saved meals', () => {
     expect(sheet.queryByRole('button', { name: 'Atvērt maltītē' })).toBeNull()
   })
 })
+
+describe('meals inside Pieliekamais', () => {
+  it('has its own "Maltītes" section that lists the saved meals and opens one in the meal screen', async () => {
+    await db.targets.put({ mealType: 'lunch', carbs: 60 })
+    await db.products.add(food('Maize', 45, { atHome: true }))
+    await db.savedMeals.add({
+      id: 'm1',
+      name: 'Maizes pusdienas',
+      mealType: 'lunch',
+      items: [{ productId: 'Maize', name: 'Maize', amountText: '', isFiller: true }],
+      createdAt: 1,
+      updatedAt: 1,
+    })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(await screen.findByRole('button', { name: 'Pieliekamais' }))
+    expect(await screen.findByText('Maize')).toBeTruthy()
+    await user.click(screen.getByRole('radio', { name: 'Maltītes' }))
+    expect(screen.queryByText('Maize')).toBeNull() // the product list is replaced by the meals
+    await user.click(await screen.findByRole('button', { name: /Maizes pusdienas/ }))
+    await user.click(await (await topDialog()).findByRole('button', { name: 'Atvērt maltītē' }))
+    expect(await screen.findByText('133 g')).toBeTruthy() // 60 g carbs from bread at 45 per 100 g
+  })
+})

@@ -14,7 +14,8 @@ type Filter = 'all' | 'home'
  * right now is at the top. Opening one fills the meal screen; the amounts are worked out again
  * from the target that is set at that moment.
  */
-export function SavedMeals({
+/** The list itself, shown on the Saglabātās tab and inside Pieliekamais. */
+export function SavedMealsList({
   hasMealInProgress,
   onOpen,
 }: {
@@ -47,9 +48,7 @@ export function SavedMeals({
   const selectedInfo = selected ? availability(selected.items, byId) : null
 
   return (
-    <main className="screen">
-      <h1 className="large-title">{lv.titles.saved}</h1>
-
+    <>
       {meals && meals.length === 0 ? (
         <div className="empty-state">
           <p className="strong">{lv.saved.empty}</p>
@@ -148,6 +147,15 @@ export function SavedMeals({
           }}
         />
       ) : null}
+    </>
+  )
+}
+
+export function SavedMeals(props: { hasMealInProgress: boolean; onOpen: (meal: SavedMeal) => void }) {
+  return (
+    <main className="screen">
+      <h1 className="large-title">{lv.titles.saved}</h1>
+      <SavedMealsList {...props} />
     </main>
   )
 }
