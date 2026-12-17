@@ -753,3 +753,11 @@ label.button {
   gap: 8px;
   text-align: center;
 }
+
+.steps {
+  margin: 0 0 8px;
+  padding-left: 36px;
+}
+.steps li {
+  margin: 6px 0;
+}

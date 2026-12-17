@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import type { Bundle, ImportPlan } from '../core/exchange'
 import type { MealTarget, MealType, Product, SavedMeal } from './models'
 
 /** Everything lives in this browser on this phone. Nothing is sent anywhere. */
@@ -42,9 +43,10 @@ async function uncheckDishesUsing(productId: string, carbsNow: number | null | '
   }
 }
 
-export async function saveProduct(product: Product): Promise<void> {
+/** `keepTime`: an imported product keeps the time it was last changed on the other phone. */
+export async function saveProduct(product: Product, keepTime = false): Promise<void> {
   await db.transaction('rw', db.products, async () => {
-    await db.products.put({ ...product, updatedAt: Date.now() })
+    await db.products.put({ ...product, updatedAt: keepTime ? product.updatedAt : Date.now() })
     if (!product.recipe) await uncheckDishesUsing(product.id, product.carbsPer100)
   })
 }
@@ -84,4 +86,31 @@ export async function setTarget(mealType: MealType, carbs: number): Promise<void
 
 export async function removeTarget(mealType: MealType): Promise<void> {
   await db.targets.delete(mealType)
+}
+
+/** Add and update what a share file brings. Nothing is deleted. */
+export async function applyImport(plan: ImportPlan): Promise<void> {
+  await db.transaction('rw', db.products, db.savedMeals, async () => {
+    for (const product of [...plan.addProducts, ...plan.updateProducts]) await saveProduct(product, true)
+    await db.savedMeals.bulkPut([...plan.addMeals, ...plan.updateMeals])
+  })
+}
+
+export async function readEverything(): Promise<{ products: Product[]; savedMeals: SavedMeal[]; targets: MealTarget[] }> {
+  const [products, savedMeals, targets] = await Promise.all([
+    db.products.toArray(),
+    db.savedMeals.toArray(),
+    db.targets.toArray(),
+  ])
+  return { products, savedMeals, targets }
+}
+
+/** Replace everything on this phone with the contents of a backup. */
+export async function restoreBackup(bundle: Bundle): Promise<void> {
+  await db.transaction('rw', db.products, db.savedMeals, db.targets, async () => {
+    await Promise.all([db.products.clear(), db.savedMeals.clear(), db.targets.clear()])
+    await db.products.bulkPut(bundle.products)
+    await db.savedMeals.bulkPut(bundle.savedMeals)
+    await db.targets.bulkPut(bundle.targets)
+  })
 }

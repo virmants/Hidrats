@@ -255,6 +255,83 @@ export const lv = {
     recalcNote: 'Daudzumus pārrēķinām pēc maltītes pašreizējā mērķa.',
   },
 
+  data: {
+    shareTitle: 'Koplietošana ar ģimeni',
+    shareRow: 'Kopīgot produktus un maltītes',
+    importRow: 'Importēt no faila',
+    shareFooter:
+      'Kopīgojiet pārbaudītus produktus un maltītes ar citu ģimenes tālruni. Tur tie parādīsies jau pārbaudīti. Mērķi netiek kopīgoti.',
+    shareSheetTitle: 'Ko kopīgot?',
+    shareProducts: 'Produkti',
+    shareMeals: 'Maltītes',
+    shareNone: 'Nav nekā, ko kopīgot. Kopīgot var tikai pārbaudītus produktus.',
+    shareNeeds: 'Maltītes komplektā tiek pievienoti arī tajā izmantotie produkti.',
+    shareAll: 'Atlasīt visu',
+    shareClear: 'Noņemt atlasi',
+    shareButton: 'Kopīgot',
+    sharedDone: 'Fails nosūtīts.',
+    downloadedDone: 'Fails ir lejupielādēts. Atrodiet to lejupielāžu mapē.',
+    backupTitle: 'Rezerves kopija',
+    backupRow: 'Saglabāt rezerves kopiju',
+    restoreRow: 'Atjaunot no rezerves kopijas',
+    backupFooter:
+      'Rezerves kopijā ir viss: produkti, maltītes un mērķi. Saglabājiet to savā e-pastā vai iCloud, lai nepazustu, ja tālrunis tiek nomainīts.',
+    lastBackup: (date: string) => `Pēdējā rezerves kopija: ${date}.`,
+    noBackup: 'Rezerves kopija vēl nav izveidota.',
+    persisted: 'Dati ir aizsargāti pret automātisku dzēšanu.',
+    notPersisted:
+      'Pārlūks var izdzēst šīs lietotnes datus, ja tālrunī trūkst vietas. Pievienojiet lietotni sākuma ekrānam un izveidojiet rezerves kopiju.',
+    importTitle: 'Importēt?',
+    importSummary: (added: number, updated: number, meals: number, unchanged: number) =>
+      [
+        added > 0 ? `Jauni produkti: ${added}.` : '',
+        updated > 0 ? `Atjaunināti produkti: ${updated}.` : '',
+        meals > 0 ? `Maltītes: ${meals}.` : '',
+        unchanged > 0 ? `Jau ir šajā tālrunī: ${unchanged}.` : '',
+        'Produkti tiks pievienoti kā pārbaudīti.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    importButton: 'Importēt',
+    importDone: (n: number) => `Importēts: ${n}.`,
+    nothingNew: 'Nekā jauna: viss jau ir šajā tālrunī.',
+    skipped: (n: number) => `Izlaisti bojāti ieraksti: ${n}.`,
+    restoreTitle: 'Atjaunot rezerves kopiju?',
+    restoreBody: (products: number, meals: number, targets: number) =>
+      `Viss, kas šobrīd ir šajā tālrunī, tiks aizstāts ar rezerves kopiju: ${products} produkti, ${meals} maltītes, ${targets} mērķi. Mērķus pārbaudiet iestatījumos.`,
+    restoreButton: 'Atjaunot',
+    restoreDone: 'Rezerves kopija atjaunota.',
+    errors: {
+      'not-json': 'Šis fails nav derīgs.',
+      'not-hidrats': 'Šis fails nav no Hidrats lietotnes.',
+      'too-new': 'Fails ir no jaunākas lietotnes versijas. Atjauniniet lietotni.',
+      'too-big': 'Fails ir pārāk liels.',
+      'wrong-kind-backup': 'Šī ir rezerves kopija. Izmantojiet „Atjaunot no rezerves kopijas”.',
+      'wrong-kind-share': 'Šis ir kopīgošanas fails. Izmantojiet „Importēt no faila”.',
+      unreadable: 'Failu neizdevās nolasīt.',
+    } as Record<string, string>,
+  },
+
+  install: {
+    row: 'Pievienot sākuma ekrānam',
+    title: 'Pievienot sākuma ekrānam',
+    why: 'Tā lietotne atveras kā parasta lietotne, darbojas bez interneta un dati netiek automātiski dzēsti.',
+    ios: 'iPhone / iPad (Safari)',
+    iosSteps: [
+      'Atveriet šo lapu pārlūkā Safari.',
+      'Nospiediet kopīgošanas pogu (kvadrāts ar bultiņu uz augšu).',
+      'Izvēlieties „Pievienot sākuma ekrānam”.',
+      'Nospiediet „Pievienot”.',
+    ],
+    android: 'Android (Chrome)',
+    androidSteps: [
+      'Atveriet šo lapu pārlūkā Chrome.',
+      'Nospiediet trīs punktus augšējā stūrī.',
+      'Izvēlieties „Instalēt lietotni” vai „Pievienot sākuma ekrānam”.',
+    ],
+    firstTime: 'Pirmo reizi atveriet lietotni ar internetu, lai viss tiktu saglabāts tālrunī.',
+  },
+
   label: {
     title: 'Tabula no fotoattēla',
     intro:

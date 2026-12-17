@@ -6,6 +6,7 @@ import { useTargets } from '../db/hooks'
 import { fieldError, formatNumber, lv } from '../i18n/lv'
 import { Note, TextRow } from '../ui/Controls'
 import { ConfirmDialog, Sheet } from '../ui/Sheet'
+import { DataTools } from './DataTools'
 
 function TargetSheet({
   mealType,
@@ -117,6 +118,8 @@ export function Settings() {
         })}
       </ul>
       <Note>{lv.settings.targetsFooter}</Note>
+
+      <DataTools />
 
       <h2 className="group-header">{lv.credits.title}</h2>
       <div className="group pad">
