@@ -1,26 +1,17 @@
 import { useState } from 'react'
 import { lv } from './i18n/lv'
+import { draftFromSaved } from './core/savedMeal'
 import { newId } from './db/db'
-import type { Product } from './db/models'
+import type { Product, SavedMeal } from './db/models'
 import { MealBuilder } from './screens/MealBuilder'
 import { initialMealState, type MealState } from './screens/mealState'
 import { Pantry } from './screens/Pantry'
+import { SavedMeals } from './screens/SavedMeals'
 import { Scan } from './screens/Scan'
 import { Settings } from './screens/Settings'
 import { TabBar, type TabId } from './ui/TabBar'
 
 const TAB_ORDER: TabId[] = ['scan', 'pantry', 'meal', 'saved', 'settings']
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <main className="screen">
-      <h1 className="large-title">{title}</h1>
-      <div className="group">
-        <div className="row secondary">{lv.comingSoon}</div>
-      </div>
-    </main>
-  )
-}
 
 export default function App() {
   const [tab, setTab] = useState<TabId>('meal')
@@ -43,6 +34,12 @@ export default function App() {
     setTab('meal')
   }
 
+  // From the Saved tab: the foods go into the meal screen, for the meal they were saved under.
+  const openSaved = (saved: SavedMeal) => {
+    setMeal({ mealType: saved.mealType, draft: draftFromSaved(saved.items, newId) })
+    setTab('meal')
+  }
+
   return (
     <div className="app">
       {/* key= re-mounts the screen so it fades in when the tab changes */}
@@ -55,7 +52,7 @@ export default function App() {
       ) : tab === 'settings' ? (
         <Settings key={tab} />
       ) : (
-        <Placeholder key={tab} title={lv.titles[tab]} />
+        <SavedMeals key={tab} hasMealInProgress={meal.draft.items.length > 0} onOpen={openSaved} />
       )}
       <TabBar
         tabs={TAB_ORDER.map((id) => ({ id, label: lv.tabs[id] }))}

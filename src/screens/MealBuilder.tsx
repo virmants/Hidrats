@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
+import { toSavedItems } from '../core/savedMeal'
 import type { MealFood } from '../core/calc'
 import { evaluateDraft, type MealDraft } from '../core/draft'
 import { parseAmount } from '../core/parse'
-import { newId } from '../db/db'
+import { newId, saveMeal } from '../db/db'
 import { useProducts, useTargets } from '../db/hooks'
 import { MEAL_TYPES, type Product } from '../db/models'
 import { fieldError, formatNumber, lv } from '../i18n/lv'
 import { Note, Segmented, TextRow } from '../ui/Controls'
+import { Sheet } from '../ui/Sheet'
 import { FoodPicker } from './FoodPicker'
 import type { MealState } from './mealState'
 
@@ -22,6 +24,9 @@ export function MealBuilder({
   const products = useProducts()
   const targets = useTargets()
   const [picking, setPicking] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [mealName, setMealName] = useState('')
+  const [savedName, setSavedName] = useState<string | null>(null)
   // The food just added gets its amount field focused, because an amount is what comes next.
   const [focusKey, setFocusKey] = useState<string | null>(null)
 
@@ -35,7 +40,26 @@ export function MealBuilder({
   const { mealType, draft } = state
   const target = targets?.[mealType] ?? null
   const evaluation = evaluateDraft(draft, foods, target)
-  const setDraft = (next: MealDraft) => onChange({ mealType, draft: next })
+  const setDraft = (next: MealDraft) => {
+    setSavedName(null)
+    onChange({ mealType, draft: next })
+  }
+
+  const saveCurrent = async () => {
+    const name = mealName.trim()
+    if (name === '') return
+    const now = Date.now()
+    await saveMeal({
+      id: newId(),
+      name,
+      mealType,
+      items: toSavedItems(draft, (id) => byId.get(id)?.name ?? ''),
+      createdAt: now,
+      updatedAt: now,
+    })
+    setSavedName(name)
+    setSaving(false)
+  }
 
   const addFood = (product: Product) => {
     const key = newId()
@@ -208,6 +232,22 @@ export function MealBuilder({
             </div>
           )}
 
+          {evaluation.kind === 'ok' ? (
+            <>
+              <button
+                type="button"
+                className="button secondary-button"
+                onClick={() => {
+                  setMealName('')
+                  setSaving(true)
+                }}
+              >
+                {lv.meal.save}
+              </button>
+              {savedName ? <Note>{lv.meal.saved(savedName)}</Note> : null}
+            </>
+          ) : null}
+
           {draft.items.length > 0 ? (
             <button
               type="button"
@@ -219,6 +259,25 @@ export function MealBuilder({
           ) : null}
         </>
       )}
+
+      {saving ? (
+        <Sheet
+          title={lv.meal.saveTitle}
+          onClose={() => setSaving(false)}
+          action={{ label: lv.common.save, onClick: saveCurrent, disabled: mealName.trim() === '' }}
+        >
+          <div className="group">
+            <TextRow
+              label={lv.meal.saveName}
+              value={mealName}
+              onChange={setMealName}
+              placeholder={lv.meal.saveNamePlaceholder}
+              autoFocus
+            />
+          </div>
+          <Note>{lv.meal.saveHint}</Note>
+        </Sheet>
+      ) : null}
 
       {picking ? (
         <FoodPicker

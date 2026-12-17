@@ -1,10 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
-import type { MealType, Product } from './models'
+import type { MealType, Product, SavedMeal } from './models'
 
 /** `undefined` while loading for the first time. */
 export function useProducts(): Product[] | undefined {
   return useLiveQuery(async () => (await db.products.toArray()).sort(byName), [])
+}
+
+export function useSavedMeals(): SavedMeal[] | undefined {
+  return useLiveQuery(async () => (await db.savedMeals.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'lv')), [])
 }
 
 export type Targets = Partial<Record<MealType, number>>

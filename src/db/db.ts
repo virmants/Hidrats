@@ -1,16 +1,22 @@
 import Dexie, { type Table } from 'dexie'
-import type { MealTarget, MealType, Product } from './models'
+import type { MealTarget, MealType, Product, SavedMeal } from './models'
 
 /** Everything lives in this browser on this phone. Nothing is sent anywhere. */
 class HidratsDB extends Dexie {
   products!: Table<Product, string>
   targets!: Table<MealTarget, MealType>
+  savedMeals!: Table<SavedMeal, string>
 
   constructor(name = 'hidrats') {
     super(name)
     this.version(1).stores({
       products: 'id, name, barcode',
       targets: 'mealType',
+    })
+    this.version(2).stores({
+      products: 'id, name, barcode',
+      targets: 'mealType',
+      savedMeals: 'id, name',
     })
   }
 }
@@ -21,12 +27,41 @@ export function newId(): string {
   return crypto.randomUUID()
 }
 
+/**
+ * A homemade dish was calculated from its ingredients. When an ingredient's carbs change, or the
+ * ingredient is deleted, the dish's number may be wrong, so it goes back to "needs checking".
+ */
+async function uncheckDishesUsing(productId: string, carbsNow: number | null | 'deleted'): Promise<void> {
+  const dishes = await db.products.filter((p) => !!p.recipe).toArray()
+  for (const dish of dishes) {
+    const used = dish.recipe!.ingredients.find((i) => i.productId === productId)
+    if (!used) continue
+    if (carbsNow === 'deleted' || carbsNow !== used.carbsPer100) {
+      await db.products.update(dish.id, { confirmed: false, confirmedAt: null, updatedAt: Date.now() })
+    }
+  }
+}
+
 export async function saveProduct(product: Product): Promise<void> {
-  await db.products.put({ ...product, updatedAt: Date.now() })
+  await db.transaction('rw', db.products, async () => {
+    await db.products.put({ ...product, updatedAt: Date.now() })
+    if (!product.recipe) await uncheckDishesUsing(product.id, product.carbsPer100)
+  })
 }
 
 export async function deleteProduct(id: string): Promise<void> {
-  await db.products.delete(id)
+  await db.transaction('rw', db.products, async () => {
+    await db.products.delete(id)
+    await uncheckDishesUsing(id, 'deleted')
+  })
+}
+
+export async function saveMeal(meal: SavedMeal): Promise<void> {
+  await db.savedMeals.put({ ...meal, updatedAt: Date.now() })
+}
+
+export async function deleteMeal(id: string): Promise<void> {
+  await db.savedMeals.delete(id)
 }
 
 export async function toggleFavourite(id: string): Promise<void> {

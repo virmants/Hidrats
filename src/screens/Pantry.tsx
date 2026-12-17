@@ -4,6 +4,7 @@ import { toggleAtHome, toggleFavourite } from '../db/db'
 import type { Product } from '../db/models'
 import { formatNumber, lv } from '../i18n/lv'
 import { Segmented } from '../ui/Controls'
+import { DishForm } from './DishForm'
 import { ProductForm } from './ProductForm'
 
 type Filter = 'all' | 'favourites' | 'home'
@@ -36,7 +37,7 @@ export function Pantry() {
   const products = useProducts()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
-  const [editing, setEditing] = useState<Product | 'new' | null>(null)
+  const [editing, setEditing] = useState<Product | 'new' | 'new-dish' | null>(null)
 
   const visible = useMemo(() => {
     const q = fold(query.trim())
@@ -70,6 +71,10 @@ export function Pantry() {
         enterKeyHint="search"
       />
 
+      <button type="button" className="text-button" onClick={() => setEditing('new-dish')}>
+        + {lv.dish.add}
+      </button>
+
       <Segmented
         label={lv.pantry.filterLabel}
         value={filter}
@@ -99,7 +104,7 @@ export function Pantry() {
                   {p.carbsPer100 === null
                     ? lv.pantry.carbsMissing
                     : lv.pantry.carbsPer(formatNumber(p.carbsPer100, 2), p.unit)}
-                  {p.state !== 'as-sold' ? ` · ${lv.foodStates[p.state].toLowerCase()}` : ''}
+                  {p.recipe ? ` · ${lv.dish.tag}` : p.state !== 'as-sold' ? ` · ${lv.foodStates[p.state].toLowerCase()}` : ''}
                 </span>
                 {!p.confirmed ? <span className="badge">{lv.pantry.needsCheck}</span> : null}
               </button>
@@ -126,7 +131,9 @@ export function Pantry() {
         </ul>
       )}
 
-      {editing ? (
+      {editing === 'new-dish' || (editing && editing !== 'new' && editing.recipe) ? (
+        <DishForm product={editing === 'new-dish' ? null : (editing as Product)} onClose={() => setEditing(null)} />
+      ) : editing ? (
         <ProductForm product={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
       ) : null}
     </main>

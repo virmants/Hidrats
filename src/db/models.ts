@@ -1,3 +1,6 @@
+import type { Recipe } from '../core/recipe'
+import type { SavedItem } from '../core/savedMeal'
+
 export type Unit = 'g' | 'ml'
 export type FoodState = 'as-sold' | 'dry' | 'cooked'
 export type ProductSource = 'manual' | 'openfoodfacts' | 'label-photo'
@@ -24,6 +27,8 @@ export interface Product {
   barcode: string | null
   imageUrl: string | null
   source: ProductSource
+  /** Set for a homemade dish: its ingredients. The carbs per 100 g are calculated from them. */
+  recipe?: Recipe | null
   createdAt: number
   updatedAt: number
 }
@@ -32,4 +37,15 @@ export interface Product {
 export interface MealTarget {
   mealType: MealType
   carbs: number
+}
+
+/** A meal worth repeating. Amounts to weigh are worked out again from the target each time. */
+export interface SavedMeal {
+  id: string
+  name: string
+  /** Which meal it was made for. Loading it opens that meal, with that meal's target. */
+  mealType: MealType
+  items: SavedItem[]
+  createdAt: number
+  updatedAt: number
 }
